@@ -98,6 +98,8 @@
     days: function () { return D ? GGSite.days(D).map(function (k) { return new Date(k + "T12:00:00"); }) : []; },
     slots: function (dt) { return D && dt ? GGSite.slots(D, ymd(dt)) : []; },
     say: function (e) { return GGSite.say(e, LANG); },
+    /* « Les arrivages » : l'inscription entre dans le fichier clients de Growth Gusto, avec l'accord e-mail (bxcPub news) */
+    news: function (m) { return RID && window.GGSite && GGSite.news ? GGSite.news(RID, { email: m, src: "arrivages" }) : Promise.reject(new Error("x")); },
     send: function () {
       var items = [];
       cartLines().forEach(function (c) {
