@@ -647,7 +647,6 @@ footer.site .fwave{position:absolute;left:0;right:0;top:-69px;height:70px;width:
       <div class="lang" role="group" aria-label="Langue"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div>
       <a class="cartbtn" id="cartbtn" href="#emporter" aria-label="Panier à emporter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 10.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><path d="M5 13h14M6 16.5h12"/></svg><span class="count" id="cartcount">0</span></a>
       <a class="btn sm hd-cta" href="#reserver" data-i="cta_book_s">Réserver</a>
-      <span data-gg-coin="Le Parc à Huîtres" data-gg-coin-mk></span>
       <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><i></i></button>
     </div>
   </div>
@@ -1196,7 +1195,7 @@ send:["Envoyer","Enviar","Send"],c_ok:["Message prêt à être envoyé (démo, r
 faq_t:["Questions fréquentes","Preguntas frecuentes","FAQ"],
 foot_cta:["Une table,<br><span class=\"accent\">une douzaine ?</span>","¿Una mesa,<br><span class=\"accent\">una docena?</span>","A table,<br><span class=\"accent\">a dozen?</span>"],
 foot_about:["Bar à huîtres et fruits de mer à Hendaye. Huîtres ouvertes à la minute, coquillages cuits maison, cuisine de l'océan.","Bar de ostras y mariscos en Hendaya. Ostras abiertas al momento, mariscos cocidos en casa, cocina del océano.","Oyster and seafood bar in Hendaye. Oysters opened to order, shellfish cooked in-house, ocean cooking."],
-f_nav:["Le site","El sitio","Explore"],f_find:["Nous trouver","Dónde estamos","Find us"],news_t:["Les arrivages","Las llegadas","Fresh arrivals"],news_ph:["Votre e-mail","Su e-mail","Your email"],news_ok:["Inscription notée (démo).","Suscripción anotada (demo).","Signed up (demo)."],
+f_nav:["Le site","El sitio","Explore"],f_find:["Nous trouver","Dónde estamos","Find us"],news_t:["Les arrivages","Las llegadas","Fresh arrivals"],news_ph:["Votre e-mail","Su e-mail","Your email"],news_ok:["C'est noté : vous recevrez nos arrivages.","Anotado: recibirá nuestras llegadas.","Done: you will get our fresh arrivals."],news_bad:["Cette adresse e-mail ne semble pas valide.","Esta dirección de correo no parece válida.","This e-mail address does not look valid."],news_err:["L'inscription n'a pas pu se faire. Réessayez dans un instant.","No se pudo completar la suscripción. Vuelva a intentarlo.","Sign-up failed. Please try again in a moment."],
 legal:["Mentions légales","Aviso legal","Legal notice"],cookies:["Cookies","Cookies","Cookies"],alcohol:["L'abus d'alcool est dangereux pour la santé, à consommer avec modération.","El abuso del alcohol es peligroso para la salud, consumir con moderación.","Alcohol abuse is dangerous for your health, drink responsibly."]
 };
 const DAYS=[["Lundi","Lunes","Monday"],["Mardi","Martes","Tuesday"],["Mercredi","Miércoles","Wednesday"],["Jeudi","Jueves","Thursday"],["Vendredi","Viernes","Friday"],["Samedi","Sábado","Saturday"],["Dimanche","Domingo","Sunday"]];
@@ -1621,7 +1620,10 @@ $('#mgo').addEventListener('click',e=>{e.preventDefault();$('#basket').scrollInt
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;const v=c.dataset.copy;const done=()=>toast(tr('copied')+' : '+v);try{navigator.clipboard.writeText(v).then(done,()=>{toast(v)});}catch(_){toast(v);}});
 $('#cform').addEventListener('submit',e=>{e.preventDefault();const p=$('#cok');p.hidden=false;p.textContent=tr('c_ok');});
-$('#news').addEventListener('submit',e=>{e.preventDefault();toast(tr('news_ok'));});
+$('#news').addEventListener('submit',e=>{e.preventDefault();const m=$('#newsmail'),v=m.value.trim(),b=$('#news button');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){toast(tr('news_bad'));m.focus();return;}
+  if(!window.GGP||!GGP.news){toast(tr('news_err'));return;}
+  b.disabled=true;GGP.news(v).then(()=>{toast(tr('news_ok'));m.value='';},er=>{toast(er&&/^(email|trop|coupe)$/.test(er.message)?GGP.say(er):tr('news_err'));}).finally(()=>{b.disabled=false;});});
 
 /* =============== language =============== */
 function applyLang(lang,auto){
