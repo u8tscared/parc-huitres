@@ -115,7 +115,7 @@
   window.GGP = {
     rid: RID,
     on: function () { return ON && TAKE; },
-    ill: function (k) { var x = KEYS[k]; if (!ON || !x) return null; if (x.ph) return '<img src="' + esc(x.ph) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">'; if (x.o && ILL[x.o]) return ILL[x.o](); if (x.im) return '<img src="img/' + x.im[1] + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:' + x.im[2] + ';border-radius:inherit;display:block">'; return ""; },
+    ill: function (k) { var x = KEYS[k]; if (!ON || !x) return null; if (x.ph) return '<img src="' + esc(x.ph) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">'; if (x.im && !(x.o && ILL[x.o] && !/gillardeau/.test(x.im[0]))) return '<img src="img/' + x.im[1] + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;background:' + x.im[2] + ';border-radius:inherit;display:block">'; return x.o && ILL[x.o] ? ILL[x.o]() : ""; },
     shut: function (k) { return !!(D && (D.closures || []).some(function (c) { return c.from <= k && k <= (c.to || c.from); })); },
     days: function () { return D ? GGSite.days(D).map(function (k) { return new Date(k + "T12:00:00"); }) : []; },
     slots: function (dt) { return D && dt ? GGSite.slots(D, ymd(dt)) : []; },
