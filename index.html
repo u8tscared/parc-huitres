@@ -529,7 +529,7 @@ section{position:relative}
 .datepick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;position:relative}
 .dpbtn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--navy);background:var(--white);color:var(--navy);border-radius:999px;padding:.5em 1em;font-weight:600;font-size:.88rem;cursor:pointer}
 .dpbtn:hover{background:var(--navy);color:var(--cream)}
-#tpick{position:absolute;left:0;top:100%;width:1px;height:1px;opacity:0;pointer-events:none}
+.dpwrap{position:relative;display:inline-block}.dpwrap .dpbtn{pointer-events:none}.dpwrap:hover .dpbtn{background:var(--navy);color:var(--cream)}#tpick{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}#tpick::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .datepick small{color:var(--rasp);font-size:.8rem;flex-basis:100%}
 .keep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .keep div{background:var(--white);border:1.5px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:8px;align-content:start}
@@ -991,7 +991,7 @@ footer.site .fwave{position:absolute;left:0;right:0;top:-69px;height:70px;width:
               
               <fieldset class="fs" style="margin-bottom:16px"><legend style="font-size:1.05rem" data-i="pickup">Retrait</legend>
                 <div class="days" id="tdays"></div>
-                <div class="datepick"><button type="button" id="tpickbtn" class="dpbtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="tpicklab">Choisir une date</span></button><input type="date" id="tpick" tabindex="-1" aria-label="Choisir une date de retrait"><small id="tpickmsg" hidden></small></div>
+                <div class="datepick"><span class="dpwrap"><span id="tpickbtn" class="dpbtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="tpicklab">Choisir une date</span></span><input type="date" id="tpick" aria-label="Choisir une date de retrait"></span><small id="tpickmsg" hidden></small></div>
                 <div class="slots" id="tslots"></div>
               </fieldset>
               <fieldset class="fs" style="margin-bottom:16px"><legend style="font-size:1.05rem" data-i="b_you">Vos coordonnées</legend>
@@ -1627,7 +1627,7 @@ function renderPickup(){
 
 (function(){const bt=$('#tpickbtn'),inp=$('#tpick'),msg=$('#tpickmsg');if(!bt||!inp)return;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-bt.addEventListener('click',()=>{const ds=tDays();if(ds.length){inp.min=iso(ds[0]);inp.max=iso(ds[ds.length-1]);}msg.hidden=true;try{inp.showPicker?inp.showPicker():inp.focus();}catch(_){inp.focus();}});
+const lim=()=>{const ds=tDays();if(ds.length){inp.min=iso(ds[0]);inp.max=iso(ds[ds.length-1]);}msg.hidden=true;};['pointerdown','focus'].forEach(ev=>inp.addEventListener(ev,lim));lim();setTimeout(lim,3000);
 inp.addEventListener('change',()=>{const v=inp.value;if(!v)return;const ds=tDays();const i=ds.findIndex(d=>iso(d)===v);if(i<0){msg.hidden=false;msg.textContent=ds.length?'Cette date n\u2019est pas disponible (fermeture ou trop loin). Dernier jour possible : '+ds[ds.length-1].toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})+'.':'Aucune date disponible.';return;}msg.hidden=true;T.day=i;renderPickup();});})();
 $('#tdays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T.day=+b.dataset.i;renderPickup();});
 $('#tslots').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;T.slot=b.dataset.s;renderPickup();renderBasket();});
