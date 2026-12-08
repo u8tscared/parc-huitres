@@ -514,6 +514,17 @@ section{position:relative}
   .mbar.on{transform:none}
   .mbar b{font-family:var(--fd);font-weight:400;font-size:1.4rem}
 }
+@media (max-width:620px){
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .prod{border-radius:16px}.prod:hover{transform:none;box-shadow:none}
+  #products .prod .ill{aspect-ratio:4/3}
+  .prod .body{padding:10px 12px 4px}.prod h3{font-size:.92rem}.prod .d{font-size:.76rem}
+  .prod .foot{padding:8px 12px 12px;flex-wrap:wrap}.add{font-size:.8rem;padding:.5em .85em}
+  .prod .tagq{font-size:.62rem;top:6px;left:6px}
+  .cats{gap:6px;margin-bottom:14px}.cats button{font-size:.8rem;padding:.45em .9em}
+  .basket .card{padding:16px}.basket h3{font-size:1.25rem}
+  .btotal b{font-size:1.6rem}.days button{min-width:56px;padding:.4em .7em}
+}
 .keep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .keep div{background:var(--white);border:1.5px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:8px;align-content:start}
 .keep svg{width:46px;height:46px}
