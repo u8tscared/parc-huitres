@@ -1574,9 +1574,9 @@ const PRODS=[];MENU.forEach(c=>{if(c.id==='plateaux'){PRODS.push({k:'plateaux:0'
 /* Consigne des plateaux pour les huîtres ouvertes : jusqu'à 2 douzaines sur un petit plateau, 3 douzaines sur un grand.
    MONTANTS PROVISOIRES, à remplacer par les vrais tarifs de consigne. */
 const CONSIGNE={small:5,large:10};
-/* huîtres ouvertes : jusqu'à 28 sur un petit plateau, de 29 à 48 un grand ; au-delà, un grand par tranche de 48 + un petit pour le reste (≤28) ; la consigne se règle dans Growth Gusto */
+/* huîtres ouvertes : jusqu'à 24 sur un petit plateau, de 25 à 48 un grand ; au-delà, un grand par tranche de 48 + un petit pour le reste (≤24) ; la consigne se règle dans Growth Gusto */
 function openCount(){let n=0;PRODS.forEach(p=>{if(p.mode!=='choice')return;n+=(CART[p.k+'|o']||0)*12;n+=(CART[p.k+'|o12']||0)*12;n+=(CART[p.k+'|o6']||0)*6;});return n;}
-function trays(){const n=openCount();if(!n)return [];const L=Math.floor(n/48),r=n-48*L,out=[];const big=L+(r>28?1:0),small=r>0&&r<=28?1:0;if(big)out.push({label:tr('tray_l'),q:big,u:CONSIGNE.large});if(small)out.push({label:tr('tray_s'),q:1,u:CONSIGNE.small});return out;}
+function trays(){const n=openCount();if(!n)return [];const L=Math.floor(n/48),r=n-48*L,out=[];const big=L+(r>24?1:0),small=r>0&&r<=24?1:0;if(big)out.push({label:tr('tray_l'),q:big,u:CONSIGNE.large});if(small)out.push({label:tr('tray_s'),q:1,u:CONSIGNE.small});return out;}
 const OPEN={},SZ={};// per oyster product: 'c' fermées (default) or 'o' ouvertes
 const szOf=p=>p.sizes?(SZ[p.k]||12):12;
 const pk=p=>p.mode==='choice'?p.k+'|'+(OPEN[p.k]||'c')+(p.sizes?szOf(p):''):p.k;
