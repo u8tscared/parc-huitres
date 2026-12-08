@@ -496,6 +496,8 @@ section{position:relative}
 .days button b{font-size:1.05rem}
 .days button[aria-pressed="true"]{background:var(--navy);color:var(--cream);border-color:var(--navy)}
 .days button[aria-pressed="true"] small{color:var(--lemon)}
+.days button i{font-style:normal;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--rasp)}.days button[aria-pressed="true"] i{color:var(--lemon)}
+.days.many{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.days.many button{flex:0 0 auto}
 .ticket{position:relative;background:var(--white);border-radius:6px;padding:26px 24px 30px;font-size:.92rem;filter:drop-shadow(0 18px 24px rgba(19,48,107,.18));animation:print 1.4s var(--ease) both;transform-origin:top;-webkit-mask:radial-gradient(circle 8px at 50% 100%,transparent 98%,#000) 0 0/22px 100% repeat-x;mask:radial-gradient(circle 8px at 50% 100%,transparent 98%,#000) 0 0/22px 100% repeat-x}
 @keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-20px)}to{clip-path:inset(0 0 0 0)}}
 .ticket .tl{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-variant-numeric:tabular-nums}
@@ -1128,7 +1130,7 @@ s1_t:["On choisit","Elegimos","We select"],s1_d:["Cinq huîtres, cinq terroirs, 
 s2_t:["On ouvre à la minute","Abrimos al momento","We open to order"],s2_d:["Jamais à l'avance. La lame dans la charnière, un quart de tour, le muscle tranché net.","Nunca antes. La hoja en la charnela, un cuarto de vuelta, el músculo cortado limpio.","Never in advance. Blade in the hinge, a quarter turn, the muscle cut clean."],
 s3_t:["On sert sur glace","Servimos sobre hielo","We serve on ice"],s3_d:["Pain de seigle, beurre demi-sel, citron, aïoli et mayonnaise maison.","Pan de centeno, mantequilla semisalada, limón, alioli y mayonesa casera.","Rye bread, salted butter, lemon, aïoli and house mayonnaise."],
 oys_k:["Notre sélection","Nuestra selección","Our selection"],oys_t:["Nos huîtres","Nuestras ostras","Our oysters"],oys_d:["Touchez une huître pour l'ouvrir et découvrir son caractère.","Toque una ostra para abrirla y descubrir su carácter.","Tap an oyster to open it and discover its character."],
-per12:["les 12","las 12","per dozen"],iod:["Iode","Yodo","Brine"],
+per12:["les 12","las 12","per dozen"],per612:["par 6 ou 12","de 6 o 12","6 or 12"],o_qty:["Quantité","Cantidad","Quantity"],oys_u:["huîtres","ostras","oysters"],iod:["Iode","Yodo","Brine"],
 plat_k:["À partager","Para compartir","To share"],plat_t:["Les plateaux","Las bandejas","Platters"],plat_d:["Sur place ou à emporter. Composition fixe, vous pouvez ajouter coquillages et crustacés.","En el local o para llevar. Composición fija, puede añadir mariscos y crustáceos.","Dine in or take away. Fixed platters, you can add extra shellfish."],
 add_take:["À emporter","Para llevar","Take away"],
 proof_k:["Ils en parlent","Lo dicen ellos","In their words"],proof_t:["Nos clients en parlent mieux que nous.","Nuestros clientes lo cuentan mejor.","Our guests say it best."],rev_lang:["Avis Google, en français","Reseñas de Google, en francés","Google reviews, in French"],rev_all:["Lire tous les avis sur Google","Leer todas las reseñas en Google","Read all reviews on Google"],visited:["Visité en","Visitado en","Visited in"],proof_d:["4,6 sur 5 sur Google, 458 avis. Merci à tous ceux qui partagent ce moment avec nous.","4,6 sobre 5 en Google, 458 reseñas. Gracias a todos los que comparten este momento con nosotros.","4.6 out of 5 on Google, 458 reviews. Thank you to everyone who shares this moment with us."],
@@ -1546,24 +1548,28 @@ $('#bookform').addEventListener('submit',e=>{
 /* =============== takeaway =============== */
 const CART={};let TCAT='all';const T={day:0,slot:null};
 /* Takeaway catalogue (tarifs à emporter du Parc) : huîtres à la douzaine, fermées en bourriche ou ouvertes (+2 € la douzaine), plateau toujours ouvert. */
-let TK_OYS=[19.2,21,23.4,28.8,39.6],OPEN_FEE=2;
+let TK_OYS=[19.2,21,23.4,28.8,39.6],OPEN_FEE=2,OPEN6=1;
 const TK_PLATEAU=["Plateau du Parc","Bandeja El Parque","Le Parc platter","12 Fines de Claires n°3, 6 crevettes roses de Madagascar, 12 bulots cuits, mayonnaise, aïoli, citron, vinaigre","12 Fines de Claires n°3, 6 langostinos rosas de Madagascar, 12 caracoles de mar cocidos, mayonesa, alioli, limón, vinagre","12 Fines de Claires n°3, 6 Madagascar pink prawns, 12 cooked whelks, mayonnaise, aïoli, lemon, vinegar",37.8,"0367",1];
 const PRODS=[];MENU.forEach(c=>{if(c.id==='plateaux'){PRODS.push({k:'plateaux:0',cat:c,it:TK_PLATEAU,price:TK_PLATEAU[6],mode:'always'});return;}
   c.items.forEach((it,i)=>{if(!it[8])return;if(c.id==='huitres')PRODS.push({k:c.id+':'+i,cat:c,it,price:TK_OYS[i],mode:'choice'});else PRODS.push({k:c.id+':'+i,cat:c,it,price:it[6],mode:null});});});
 /* Consigne des plateaux pour les huîtres ouvertes : jusqu'à 2 douzaines sur un petit plateau, 3 douzaines sur un grand.
    MONTANTS PROVISOIRES, à remplacer par les vrais tarifs de consigne. */
 const CONSIGNE={small:5,large:10};
-function trays(){let n=0;PRODS.forEach(p=>{if(p.mode==='choice')n+=CART[p.k+'|o']||0;});if(!n)return [];const L=Math.floor(n/3),r=n%3,out=[];if(L)out.push({label:tr('tray_l'),q:L,u:CONSIGNE.large});if(r)out.push({label:tr('tray_s'),q:1,u:CONSIGNE.small});return out;}
-const OPEN={};// per oyster product: 'c' fermées (default) or 'o' ouvertes
-const pk=p=>p.mode==='choice'?p.k+'|'+(OPEN[p.k]||'c'):p.k;
-const unit=(p,v)=>p.price+(v==='o'?OPEN_FEE:0);
-function cartLines(){const out=[];PRODS.forEach(p=>{(p.mode==='choice'?['c','o']:[null]).forEach(v=>{const key=v?p.k+'|'+v:p.k;const q=CART[key]||0;if(!q)return;const u=unit(p,v);out.push({p,v,q,u,label:p.it[li()]+(v==='o'?' · '+tr('o_open'):v==='c'?' · '+tr('o_closed'):p.mode==='always'?' · '+tr('o_always'):'')});});});return out;}
+/* huîtres ouvertes : <= 24 huîtres sur un petit plateau, au-delà un grand (36 au plus) ; la consigne se règle dans Growth Gusto */
+function openCount(){let n=0;PRODS.forEach(p=>{if(p.mode!=='choice')return;n+=(CART[p.k+'|o']||0)*12;n+=(CART[p.k+'|o12']||0)*12;n+=(CART[p.k+'|o6']||0)*6;});return n;}
+function trays(){const n=openCount();if(!n)return [];const L=Math.floor(n/36),r=n-36*L,out=[];const big=L+(r>24?1:0),small=r>0&&r<=24?1:0;if(big)out.push({label:tr('tray_l'),q:big,u:CONSIGNE.large});if(small)out.push({label:tr('tray_s'),q:1,u:CONSIGNE.small});return out;}
+const OPEN={},SZ={};// per oyster product: 'c' fermées (default) or 'o' ouvertes
+const szOf=p=>p.sizes?(SZ[p.k]||12):12;
+const pk=p=>p.mode==='choice'?p.k+'|'+(OPEN[p.k]||'c')+(p.sizes?szOf(p):''):p.k;
+const unit=(p,v,sz)=>(sz===6&&p.price6!=null?p.price6:p.price)+(v==='o'?(sz===6?OPEN6:OPEN_FEE):0);
+function cartLines(){const out=[];PRODS.forEach(p=>{(p.mode==='choice'?(p.sizes?['c12','o12','c6','o6']:['c','o']):[null]).forEach(vv=>{const v=vv?vv[0]:null,sz=vv&&vv.length>1?+vv.slice(1):12;const key=vv?p.k+'|'+vv:p.k;const q=CART[key]||0;if(!q)return;const u=unit(p,v,sz);out.push({p,v,sz,q,u,label:p.it[li()]+(p.sizes?' · '+sz+' '+tr('oys_u'):'')+(v==='o'?' · '+tr('o_open'):v==='c'?' · '+tr('o_closed'):p.mode==='always'?' · '+tr('o_always'):'')});});});return out;}
 function renderShop(){
   const l=li();const cats=MENU.filter(c=>PRODS.some(p=>p.cat.id===c.id));
   $('#tcats').innerHTML=`<button type="button" data-c="all" aria-pressed="${TCAT==='all'}">${tr('all')}</button>`+cats.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${TCAT===c.id}">${c.t[l]}</button>`).join('');
-  $('#products').innerHTML=PRODS.filter(p=>TCAT==='all'||p.cat.id===TCAT).map(p=>{const key=pk(p),v=p.mode==='choice'?(OPEN[p.k]||'c'):null,q=CART[key]||0;
-    const tog=p.mode==='choice'?`<div class="otog" role="group" aria-label="${tr('oys_opt')}"><button type="button" data-ov="c" data-k="${p.k}" aria-pressed="${v==='c'}">${tr('o_closed')}</button><button type="button" data-ov="o" data-k="${p.k}" aria-pressed="${v==='o'}">${tr('o_open')} <small>+${OPEN_FEE} €</small></button></div><p class="ohint">${tr(v==='o'?'o_open_d':'o_closed_d')}</p>`:p.mode==='always'?`<p class="ohint"><b>${tr('o_always')}</b> · ${tr('o_always_d')}</p>`:'';
-    return `<article class="prod"><div class="ill">${ill(p.k)}${p.cat.id==='huitres'?`<span class="tagq">${tr('per12')}</span>`:''}</div><div class="body"><h3>${p.it[li()]}</h3>${p.it[3+li()]?`<p class="d">${p.it[3+li()]}</p>`:''}${tog}</div><div class="foot"><b>${eur(unit(p,v))}</b>${q?`<span class="qmini"><button type="button" data-q="-1" data-k="${key}" aria-label="−">−</button><output>${q}</output><button type="button" data-q="1" data-k="${key}" aria-label="+">+</button></span>`:`<button type="button" class="add" data-add="${key}">+ ${tr('add')}</button>`}</div></article>`;}).join('');
+  $('#products').innerHTML=PRODS.filter(p=>TCAT==='all'||p.cat.id===TCAT).map(p=>{const key=pk(p),v=p.mode==='choice'?(OPEN[p.k]||'c'):null,sz=szOf(p),q=CART[key]||0,fee=sz===6?OPEN6:OPEN_FEE;
+    const qty=p.sizes?`<div class="otog" role="group" aria-label="${tr('o_qty')}">${[6,12].map(n=>`<button type="button" data-sz="${n}" data-k="${p.k}" aria-pressed="${sz===n}">${n}</button>`).join('')}</div> `:'';
+    const tog=p.mode==='choice'?`${qty}<div class="otog" role="group" aria-label="${tr('oys_opt')}"><button type="button" data-ov="c" data-k="${p.k}" aria-pressed="${v==='c'}">${tr('o_closed')}</button><button type="button" data-ov="o" data-k="${p.k}" aria-pressed="${v==='o'}">${tr('o_open')} <small>+${fee} €</small></button></div><p class="ohint">${tr(v==='o'?'o_open_d':'o_closed_d')}</p>`:p.mode==='always'?`<p class="ohint"><b>${tr('o_always')}</b> · ${tr('o_always_d')}</p>`:'';
+    return `<article class="prod"><div class="ill">${ill(p.k)}${p.cat.id==='huitres'?`<span class="tagq">${p.sizes?tr('per612'):tr('per12')}</span>`:''}</div><div class="body"><h3>${p.it[li()]}</h3>${p.it[3+li()]?`<p class="d">${p.it[3+li()]}</p>`:''}${tog}</div><div class="foot"><b>${eur(unit(p,v,sz))}</b>${q?`<span class="qmini"><button type="button" data-q="-1" data-k="${key}" aria-label="−">−</button><output>${q}</output><button type="button" data-q="1" data-k="${key}" aria-label="+">+</button></span>`:`<button type="button" class="add" data-add="${key}">+ ${tr('add')}</button>`}</div></article>`;}).join('');
   renderBasket();
 }
 function renderBasket(){
@@ -1585,11 +1591,14 @@ function addItem(k,src){
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){addItem(a.dataset.add,a);}});
 $('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const k=b.dataset.k;CART[k]=Math.max(0,(CART[k]||0)+ +b.dataset.q);renderShop();});
 $('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-ov]');if(!b)return;OPEN[b.dataset.k]=b.dataset.ov;renderShop();});
+$('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-sz]');if(!b)return;SZ[b.dataset.k]=+b.dataset.sz;renderShop();});
 $('#tcats').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;TCAT=b.dataset.c;renderShop();});
 function tDays(){if(window.GGP&&GGP.on())return GGP.days();const out=[];const d=new Date();for(let i=0;out.length<4&&i<8;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(!SHUT(x))out.push(x);}return out;}
 function renderPickup(){
   const ds=tDays();
-  $('#tdays').innerHTML=ds.map((d,i)=>{const lab=i===0&&d.toDateString()===new Date().toDateString()?tr('today'):(new Date(Date.now()+864e5).toDateString()===d.toDateString()?tr('tomorrow'):d.toLocaleDateString(loc(),{weekday:'short'}));return `<button type="button" data-i="${i}" aria-pressed="${i===T.day}"><small>${lab}</small><b>${d.getDate()}</b></button>`;}).join('');
+  $('#tdays').innerHTML=ds.map((d,i)=>{const lab=i===0&&d.toDateString()===new Date().toDateString()?tr('today'):(new Date(Date.now()+864e5).toDateString()===d.toDateString()?tr('tomorrow'):d.toLocaleDateString(loc(),{weekday:'short'}));const mo=(i===0||d.getDate()===1||ds[i-1].getMonth()!==d.getMonth())?`<i>${d.toLocaleDateString(loc(),{month:'short'})}</i>`:'';return `<button type="button" data-i="${i}" aria-pressed="${i===T.day}"><small>${lab}</small><b>${d.getDate()}</b>${mo}</button>`;}).join('');
+  $('#tdays').classList.toggle('many',ds.length>8);
+  if(ds.length>5){const on=$('#tdays').querySelector('[aria-pressed="true"]');if(on){const c=$('#tdays');c.scrollLeft=Math.max(0,on.offsetLeft-c.clientWidth/2+on.offsetWidth/2);}}
   // Retrait des commandes : 11h30-14h le midi, 18h30-21h le soir. Le jour même, pas de créneau à moins de 30 min.
   const sl=window.GGP&&GGP.on()?GGP.slots(ds[T.day]):["11:30","12:00","12:30","13:00","13:30","14:00","18:30","19:00","19:30","20:00","20:30","21:00"];
   const isToday=ds[T.day]&&ds[T.day].toDateString()===new Date().toDateString();const nowM=new Date().getHours()*60+new Date().getMinutes()+30;
@@ -1615,6 +1624,8 @@ function tTicket(no,tot,G){
   $('#tagain').onclick=()=>{Object.keys(CART).forEach(k=>delete CART[k]);T.slot=null;ok.hidden=true;$('#takebody').hidden=false;renderPickup();renderShop();};
 }
 $('#mgo').addEventListener('click',e=>{e.preventDefault();$('#basket').scrollIntoView({behavior:RM?'auto':'smooth'});});
+/* le panier du haut mène au récapitulatif de la commande (pas seulement à la page « À emporter ») */
+$('#cartbtn').addEventListener('click',e=>{if(!(+$('#cartcount').textContent>0))return;e.preventDefault();const go=()=>{const b=$('#basket');if(b)b.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});};if(current!=='emporter'){location.hash='#emporter';setTimeout(go,650);}else go();});
 
 /* =============== misc =============== */
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}

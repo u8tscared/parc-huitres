@@ -15,6 +15,11 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   /* the page's own drawings stay, found by the dish's French name */
   MENU.forEach(function (c) { var n = {}; c.items.forEach(function (it, i) { String(it[0]).split(" / ").forEach(function (x) { ORIG[norm(c.id + "|" + x)] = c.id + ":" + i; }); }); });
+  /* les visuels du dossier « PAH » (Drive) pour ce que la page ne dessine pas elle-même : [ début du nom, fichier, fond ] */
+  var IMG = [["champagne", "champagne.png", "#E4EBF5"], ["tinto de verano", "tinto-de-verano.png", "#E4EBF5"], ["blanc cassis", "blanc-cassis.png", "#E4EBF5"], ["douceur du moment", "douceur-du-moment.png", "#E4EBF5"],
+    ["mayonnaise", "sauces.png", "#E4EBF5"], ["aioli", "sauces.png", "#E4EBF5"], ["speciales gillardeau", "gillardeau.png", "#F6F7EE"], ["plateau le parc", "plateau-du-parc.png", "#F6F7EE"], ["le parc", "plateau-du-parc.png", "#F6F7EE"],
+    ["crevettes grises", "crevettes-grises.png", "#F6F7EE"], ["crevettes roses", "crevettes-roses.png", "#F6F7EE"], ["saucisson", "saucisson.png", "#F6F7EE"]];
+  var imgOf = function (t) { var n = norm(base(t)); for (var i = 0; i < IMG.length; i++) if (n.indexOf(IMG[i][0]) === 0) return IMG[i]; return null; };
   var ICON = {}, SUB = {}; MENU.forEach(function (c) { ICON[c.id] = c.icon; SUB[c.id] = c.n; });
   function origOf(cat, t) { return ORIG[norm(cat + "|" + base(t))] || ORIG[norm(cat + "|" + t)] || ""; }
   var fmt = function (v) { return (+v).toFixed(2).replace(".", ","); };
@@ -32,7 +37,7 @@
         if (seen[i.id]) return; var t = tri(i, "t"), d = tri(i, "d"), p = i.p, m = /\s*·\s*verre$/i.exec(i.t);
         if (m) { var b = its.find(function (x) { return !seen[x.id] && norm(x.t) === norm(base(i.t) + " · bouteille"); }); if (b) { seen[b.id] = 1; p = fmt(i.p) + " / " + fmt(b.p); t = t.map(base); d = d.map(function (x) { return String(x || "").replace(/\s*·\s*[\d,.]+\s*cl$/i, ""); }); } }
         seen[i.id] = 1;
-        var k = c.id + ":" + rows.length; KEYS[k] = { o: origOf(c.id, i.t), ph: i.ph };
+        var k = c.id + ":" + rows.length; KEYS[k] = { o: origOf(c.id, i.t), ph: i.ph, im: imgOf(i.t) };
         rows.push([t[0], t[1], t[2], d[0], d[1], d[2], p, (i.al || []).map(function (a) { return AL[a] || ""; }).join(""), i.nt ? 0 : 1]);
       });
       if (rows.length) M.push({ id: c.id, t: [c.t, catT.es[c.id] || c.t, catT.en[c.id] || c.t], n: SUB[c.id] || ["", "", ""], icon: ICON[c.id] || "", items: rows });
@@ -44,21 +49,27 @@
     TAKE = !!(fr.take && fr.take.open);
     if (TAKE) {
       var T = GGSite.takeItems(fr); SPEC = {};
-      T.forEach(function (i) { var n = norm(i.t); if (/^ouverture/.test(n)) SPEC.open = i; else if (i.c === "consignes" && /petit/.test(n)) SPEC.small = i; else if (i.c === "consignes" && /grand/.test(n)) SPEC.large = i; });
-      if (SPEC.open) OPEN_FEE = SPEC.open.p; if (SPEC.small) CONSIGNE.small = SPEC.small.p; if (SPEC.large) CONSIGNE.large = SPEC.large.p;
+      T.forEach(function (i) { var n = norm(i.t); if (/^ouverture/.test(n)) { if (/demi|6/.test(n)) SPEC.open6 = i; else SPEC.open = i; } else if (i.c === "consignes" && /petit/.test(n)) SPEC.small = i; else if (i.c === "consignes" && /grand/.test(n)) SPEC.large = i; });
+      if (SPEC.open) OPEN_FEE = SPEC.open.p; if (SPEC.open6) OPEN6 = SPEC.open6.p; if (SPEC.small) CONSIGNE.small = SPEC.small.p; if (SPEC.large) CONSIGNE.large = SPEC.large.p;
       PRODS.length = 0; Object.keys(CART).forEach(function (k) { delete CART[k]; }); TCAT = "all";
       fr.carte.cats.forEach(function (c) {
         var cat = MENU.find(function (x) { return x.id === c.id; }) || { id: c.id, t: [c.t, catT.es[c.id] || c.t, catT.en[c.id] || c.t] };
-        T.filter(function (i) { return i.c === c.id && i !== SPEC.open && i !== SPEC.small && i !== SPEC.large; }).forEach(function (i) {
+        /* une seule case par huître : « … · les 6 » rejoint la douzaine, le client choisit 6 ou 12, puis fermées ou ouvertes */
+        var six = {}; if (c.id === "huitres") T.forEach(function (x) { if (x.c === "huitres" && /\s·\s*les 6$/i.test(x.t)) six[norm(x.t.replace(/\s*·\s*les 6$/i, ""))] = x; });
+        var isSix = function (x) { return c.id === "huitres" && /\s·\s*les 6$/i.test(x.t) && !!findDoz(T, x); };
+        T.filter(function (i) { return i.c === c.id && i !== SPEC.open && i !== SPEC.open6 && i !== SPEC.small && i !== SPEC.large && !isSix(i); }).forEach(function (i) {
           var k = "t:" + i.id, t = tri(i, "t").map(function (x, j) { return j === 0 ? x : x; }), d = tri(i, "d");
-          var o = origOf(c.id, i.t) || (c.id === "plateaux" && i.ot ? "plateaux:0" : ""); KEYS[k] = { o: o, ph: i.ph };
+          var o = origOf(c.id, i.t) || (c.id === "plateaux" && i.ot ? "plateaux:0" : ""); KEYS[k] = { o: o, ph: i.ph, im: imgOf(i.t) };
+          var s6 = c.id === "huitres" && SPEC.open ? six[norm(i.t)] : null;
           PRODS.push({ k: k, gid: i.id, cat: cat, it: [base(t[0]), base(t[1]), base(t[2]), d[0], d[1], d[2], i.p, "", 1], price: i.p,
+            sizes: !!s6, price6: s6 ? s6.p : null, gid6: s6 ? s6.id : "",
             mode: c.id === "huitres" && SPEC.open ? "choice" : c.id === "plateaux" && i.ot ? "always" : null });
         });
       });
     }
     ON = true;
   }
+  var findDoz = function (T, x) { var b = norm(x.t.replace(/\s*·\s*les 6$/i, "")); return T.some(function (y) { return y !== x && y.c === x.c && norm(y.t) === b; }); };
   function notice(n) {
     var el = document.getElementById("ggpNote"); if (!n || !n.t) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement("div"); el.id = "ggpNote"; el.setAttribute("role", "status");
@@ -90,10 +101,21 @@
   }
   function demoOff() { var st = document.createElement("style"); st.textContent = '.demo[data-i="demo_gg"],.demo[data-i="demo"]{display:none!important}'; document.head.appendChild(st); }
 
+  /* « Commander » (bouton flottant de Growth Gusto) = la même commande à emporter que celle du site : une seule porte d'entrée */
+  function oneOrder() {
+    var goTake = function () { if (location.hash !== "#emporter") location.hash = "#emporter"; else try { window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) {} };
+    var tries = 0, t = setInterval(function () {
+      var h = document.querySelector("[data-ggw]"); var r = h && h.shadowRoot;
+      if (window.GGW && window.GGW.open && !window.GGW._parc) { var o = window.GGW.open; window.GGW.open = function (k) { if (k === "commande" && window.GGP && window.GGP.on()) return goTake(); return o.apply(this, arguments); }; window.GGW._parc = 1; }
+      if (r && !r.__parc) { r.__parc = 1; r.addEventListener("click", function (e) { var b = e.target && e.target.closest && e.target.closest('[data-k="commande"]'); if (!b || !GGP.on()) return; e.preventDefault(); e.stopPropagation(); goTake(); }, true); }
+      if ((r && r.__parc && window.GGW && window.GGW._parc) || ++tries > 60) clearInterval(t);
+    }, 500);
+  }
+
   window.GGP = {
     rid: RID,
     on: function () { return ON && TAKE; },
-    ill: function (k) { var x = KEYS[k]; if (!ON || !x) return null; if (x.ph) return '<img src="' + esc(x.ph) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">'; return x.o && ILL[x.o] ? ILL[x.o]() : ""; },
+    ill: function (k) { var x = KEYS[k]; if (!ON || !x) return null; if (x.ph) return '<img src="' + esc(x.ph) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">'; if (x.o && ILL[x.o]) return ILL[x.o](); if (x.im) return '<img src="img/' + x.im[1] + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:' + x.im[2] + ';border-radius:inherit;display:block">'; return ""; },
     shut: function (k) { return !!(D && (D.closures || []).some(function (c) { return c.from <= k && k <= (c.to || c.from); })); },
     days: function () { return D ? GGSite.days(D).map(function (k) { return new Date(k + "T12:00:00"); }) : []; },
     slots: function (dt) { return D && dt ? GGSite.slots(D, ymd(dt)) : []; },
@@ -103,8 +125,10 @@
     send: function () {
       var items = [];
       cartLines().forEach(function (c) {
-        items.push({ id: c.p.gid, q: c.q, note: c.v === "o" ? "Ouvertes" : c.v === "c" ? "Fermées, en bourriche" : "" });
-        if (c.v === "o" && SPEC.open) items.push({ id: SPEC.open.id, q: c.q });
+        var six = c.sz === 6 && c.p.gid6;
+        items.push({ id: six ? c.p.gid6 : c.p.gid, q: c.q, note: c.v === "o" ? "Ouvertes" : c.v === "c" ? "Fermées, en bourriche" : "" });
+        var fee = six && SPEC.open6 ? SPEC.open6 : SPEC.open;
+        if (c.v === "o" && fee) items.push({ id: fee.id, q: c.q });
       });
       trays().forEach(function (t) { var s = t.u === CONSIGNE.large && SPEC.large ? SPEC.large : SPEC.small; if (s) items.push({ id: s.id, q: t.q }); });
       var dt = tDays()[T.day];
@@ -117,7 +141,7 @@
     if (!r[0]) return; D = r[0];
     try { build({ fr: r[0], es: r[1], en: r[2] }); } catch (e) { console.warn("gg-parc carte", e); }
     try { hours(D); } catch (e) {}
-    notice(D.notice); resa(D); contact(D); demoOff();
+    notice(D.notice); resa(D); contact(D); demoOff(); oneOrder();
     applyLang(LANG, AUTO);
   });
 })();
