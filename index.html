@@ -1149,7 +1149,7 @@ s1_t:["On choisit","Elegimos","We select"],s1_d:["Cinq huîtres, cinq terroirs, 
 s2_t:["On ouvre à la minute","Abrimos al momento","We open to order"],s2_d:["Jamais à l'avance. La lame dans la charnière, un quart de tour, le muscle tranché net.","Nunca antes. La hoja en la charnela, un cuarto de vuelta, el músculo cortado limpio.","Never in advance. Blade in the hinge, a quarter turn, the muscle cut clean."],
 s3_t:["On sert sur glace","Servimos sobre hielo","We serve on ice"],s3_d:["Pain de seigle, beurre demi-sel, citron, aïoli et mayonnaise maison.","Pan de centeno, mantequilla semisalada, limón, alioli y mayonesa casera.","Rye bread, salted butter, lemon, aïoli and house mayonnaise."],
 oys_k:["Notre sélection","Nuestra selección","Our selection"],oys_t:["Nos huîtres","Nuestras ostras","Our oysters"],oys_d:["Touchez une huître pour l'ouvrir et découvrir son caractère.","Toque una ostra para abrirla y descubrir su carácter.","Tap an oyster to open it and discover its character."],
-per12:["les 12","las 12","per dozen"],per612:["par 6 ou 12","de 6 o 12","6 or 12"],o_qty:["Quantité","Cantidad","Quantity"],oys_u:["huîtres","ostras","oysters"],iod:["Iode","Yodo","Brine"],
+per12:["les 12","las 12","per dozen"],per612:["par 6 ou 12","de 6 o 12","6 or 12"],wt_hint:["Pesées à votre retrait : le prix final est celui du poids exact.","Se pesan en la recogida: el precio final es el del peso exacto.","Weighed at pickup: the final price is for the exact weight."],o_qty:["Quantité","Cantidad","Quantity"],oys_u:["huîtres","ostras","oysters"],iod:["Iode","Yodo","Brine"],
 plat_k:["À partager","Para compartir","To share"],plat_t:["Les plateaux","Las bandejas","Platters"],plat_d:["Sur place ou à emporter. Composition fixe, vous pouvez ajouter coquillages et crustacés.","En el local o para llevar. Composición fija, puede añadir mariscos y crustáceos.","Dine in or take away. Fixed platters, you can add extra shellfish."],
 add_take:["À emporter","Para llevar","Take away"],
 proof_k:["Ils en parlent","Lo dicen ellos","In their words"],proof_t:["Nos clients en parlent mieux que nous.","Nuestros clientes lo cuentan mejor.","Our guests say it best."],rev_lang:["Avis Google, en français","Reseñas de Google, en francés","Google reviews, in French"],rev_all:["Lire tous les avis sur Google","Leer todas las reseñas en Google","Read all reviews on Google"],visited:["Visité en","Visitado en","Visited in"],proof_d:["4,6 sur 5 sur Google, 458 avis. Merci à tous ceux qui partagent ce moment avec nous.","4,6 sobre 5 en Google, 458 reseñas. Gracias a todos los que comparten este momento con nosotros.","4.6 out of 5 on Google, 458 reviews. Thank you to everyone who shares this moment with us."],
@@ -1576,24 +1576,31 @@ const PRODS=[];MENU.forEach(c=>{if(c.id==='plateaux'){PRODS.push({k:'plateaux:0'
 const CONSIGNE={small:5,large:10};
 /* huîtres ouvertes : jusqu'à 24 sur un petit plateau, de 25 à 48 un grand ; au-delà, un grand par tranche de 48 + un petit pour le reste (≤24) ; la consigne se règle dans Growth Gusto */
 function openCount(){let n=0;PRODS.forEach(p=>{if(p.mode!=='choice')return;n+=(CART[p.k+'|o']||0)*12;n+=(CART[p.k+'|o12']||0)*12;n+=(CART[p.k+'|o6']||0)*6;});return n;}
-function trays(){const n=openCount();if(!n)return [];const L=Math.floor(n/48),r=n-48*L,out=[];const big=L+(r>24?1:0),small=r>0&&r<=24?1:0;if(big)out.push({label:tr('tray_l'),q:big,u:CONSIGNE.large});if(small)out.push({label:tr('tray_s'),q:1,u:CONSIGNE.small});return out;}
+/* crustacés et coquillages (crevettes, bulots, langoustines, homard…) avec des huîtres ouvertes : tout se dresse sur un grand plateau ; crustacés seuls = sac fermé, pas de consigne */
+const hasShell=()=>PRODS.some(p=>p.cat.id==='coquillages'&&((CART[p.k]||0)>0||(CART[p.k+'|w']||0)>0));
+function trays(){const n=openCount();if(!n)return [];const L=Math.floor(n/48),r=n-48*L,out=[];const big=L+(r>24||(r>0&&hasShell())?1:0),small=r>0&&r<=24&&!hasShell()?1:0;if(big)out.push({label:tr('tray_l'),q:big,u:CONSIGNE.large});if(small)out.push({label:tr('tray_s'),q:1,u:CONSIGNE.small});return out;}
 const OPEN={},SZ={};// per oyster product: 'c' fermées (default) or 'o' ouvertes
 const szOf=p=>p.sizes?(SZ[p.k]||12):12;
-const pk=p=>p.mode==='choice'?p.k+'|'+(OPEN[p.k]||'c')+(p.sizes?szOf(p):''):p.k;
+const WM={};const wOn=p=>!!p.wt&&WM[p.k]==='w';
+const pk=p=>wOn(p)?p.k+'|w':p.mode==='choice'?p.k+'|'+(OPEN[p.k]||'c')+(p.sizes?szOf(p):''):p.k;
 const unit=(p,v,sz)=>(sz===6&&p.price6!=null?p.price6:p.price)+(v==='o'?(sz===6?OPEN6:OPEN_FEE):0);
-function cartLines(){const out=[];PRODS.forEach(p=>{(p.mode==='choice'?(p.sizes?['c12','o12','c6','o6']:['c','o']):[null]).forEach(vv=>{const v=vv?vv[0]:null,sz=vv&&vv.length>1?+vv.slice(1):12;const key=vv?p.k+'|'+vv:p.k;const q=CART[key]||0;if(!q)return;const u=unit(p,v,sz);out.push({p,v,sz,q,u,label:p.it[li()]+(p.sizes?' · '+sz+' '+tr('oys_u'):'')+(v==='o'?' · '+tr('o_open'):v==='c'?' · '+tr('o_closed'):p.mode==='always'?' · '+tr('o_always'):'')});});});return out;}
+const WL={p:['Portion de 6','Porción de 6','Portion of 6'],w:['Au poids','Al peso','By weight']};
+function cartLines(){const out=[];PRODS.forEach(p=>{(p.mode==='choice'?(p.sizes?['c12','o12','c6','o6']:['c','o']):[null]).forEach(vv=>{const v=vv?vv[0]:null,sz=vv&&vv.length>1?+vv.slice(1):12;const key=vv?p.k+'|'+vv:p.k;const q=CART[key]||0;if(!q)return;const u=unit(p,v,sz);out.push({p,v,sz,q,u,label:p.it[li()]+(p.sizes?' · '+sz+' '+tr('oys_u'):'')+(v==='o'?' · '+tr('o_open'):v==='c'?' · '+tr('o_closed'):p.mode==='always'?' · '+tr('o_always'):'')});});
+  if(p.wt){const q=CART[p.k+'|w']||0;if(q)out.push({p,v:'w',sz:0,q,u:p.wt.p,wt:true,label:p.it[li()]+' · '+WL.w[li()]});}});return out;}
+const qtyTxt=c=>c.wt?(c.q*c.p.wt.step)+' g':String(c.q);
 function renderShop(){
   const l=li();const cats=MENU.filter(c=>PRODS.some(p=>p.cat.id===c.id));
   $('#tcats').innerHTML=`<button type="button" data-c="all" aria-pressed="${TCAT==='all'}">${tr('all')}</button>`+cats.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${TCAT===c.id}">${c.t[l]}</button>`).join('');
   $('#products').innerHTML=PRODS.filter(p=>TCAT==='all'||p.cat.id===TCAT).map(p=>{const key=pk(p),v=p.mode==='choice'?(OPEN[p.k]||'c'):null,sz=szOf(p),q=CART[key]||0,fee=sz===6?OPEN6:OPEN_FEE;
     const qty=p.sizes?`<div class="otog" role="group" aria-label="${tr('o_qty')}">${[6,12].map(n=>`<button type="button" data-sz="${n}" data-k="${p.k}" aria-pressed="${sz===n}">${n}</button>`).join('')}</div> `:'';
     const tog=p.mode==='choice'?`${qty}<div class="otog" role="group" aria-label="${tr('oys_opt')}"><button type="button" data-ov="c" data-k="${p.k}" aria-pressed="${v==='c'}">${tr('o_closed')}</button><button type="button" data-ov="o" data-k="${p.k}" aria-pressed="${v==='o'}">${tr('o_open')} <small>+${fee} €</small></button></div><p class="ohint">${tr(v==='o'?'o_open_d':'o_closed_d')}</p>`:p.mode==='always'?`<p class="ohint"><b>${tr('o_always')}</b> · ${tr('o_always_d')}</p>`:'';
-    return `<article class="prod"><div class="ill">${ill(p.k)}${p.cat.id==='huitres'?`<span class="tagq">${p.sizes?tr('per612'):tr('per12')}</span>`:''}</div><div class="body"><h3>${p.it[li()]}</h3>${p.it[3+li()]?`<p class="d">${p.it[3+li()]}</p>`:''}${tog}</div><div class="foot"><b>${eur(unit(p,v,sz))}</b>${q?`<span class="qmini"><button type="button" data-q="-1" data-k="${key}" aria-label="−">−</button><output>${q}</output><button type="button" data-q="1" data-k="${key}" aria-label="+">+</button></span>`:`<button type="button" class="add" data-add="${key}">+ ${tr('add')}</button>`}</div></article>`;}).join('');
+    const wt=p.wt?`<div class="otog" role="group" aria-label="${tr('o_qty')}"><button type="button" data-wm="p" data-k="${p.k}" aria-pressed="${!wOn(p)}">${WL.p[li()]}</button><button type="button" data-wm="w" data-k="${p.k}" aria-pressed="${wOn(p)}">${WL.w[li()]} <small>${p.wt.pkg.toFixed(2).replace('.',',')} €/kg</small></button></div>${wOn(p)?`<p class="ohint">${tr('wt_hint')}</p>`:''}`:'';
+    return `<article class="prod"><div class="ill">${ill(p.k)}${p.cat.id==='huitres'?`<span class="tagq">${p.sizes?tr('per612'):tr('per12')}</span>`:''}</div><div class="body"><h3>${p.it[li()]}</h3>${p.it[3+li()]?`<p class="d">${p.it[3+li()]}</p>`:''}${wt}${tog}</div><div class="foot"><b>${wOn(p)?(q?eur(q*p.wt.p):p.wt.pkg.toFixed(2).replace('.',',')+' €/kg'):eur(unit(p,v,sz))}</b>${q?`<span class="qmini"><button type="button" data-q="-1" data-k="${key}" aria-label="−">−</button><output>${wOn(p)?q*p.wt.step+' g':q}</output><button type="button" data-q="1" data-k="${key}" aria-label="+">+</button></span>`:`<button type="button" class="add" data-add="${key}">+ ${tr('add')}</button>`}</div></article>`;}).join('');
   renderBasket();
 }
 function renderBasket(){
   const l=li();let tot=0,n=0;const lines=[];
-  cartLines().forEach(c=>{tot+=c.q*c.u;n+=c.q;lines.push(`<div class="bl"><span>${c.label}<br><span class="q">${c.q} × ${eur(c.u)}</span></span><b>${eur(c.q*c.u)}</b></div>`);});
+  cartLines().forEach(c=>{tot+=c.q*c.u;n+=c.wt?1:c.q;lines.push(`<div class="bl"><span>${c.label}<br><span class="q">${c.wt?qtyTxt(c)+' · '+c.p.wt.pkg.toFixed(2).replace('.',',')+' €/kg':c.q+' × '+eur(c.u)}</span></span><b>${eur(c.q*c.u)}</b></div>`);});
   trays().forEach(c=>{tot+=c.q*c.u;lines.push(`<div class="bl tray"><span>${c.label}<br><span class="q">${c.q} × ${eur(c.u)} · ${tr('tray_note')}</span></span><b>${eur(c.q*c.u)}</b></div>`);});
   $('#blines').innerHTML=lines.join('')||`<div class="bempty">${bourriche(false)}<span>${tr('empty')}</span></div>`;
   $('#btotal').textContent=eur(tot);$('#bcount').textContent=n;$('#cartcount').textContent=n;
@@ -1602,7 +1609,7 @@ function renderBasket(){
   return tot;
 }
 function addItem(k,src){
-  CART[k]=(CART[k]||0)+1;
+  CART[k]=(CART[k]||0)+(/\|w$/.test(k)&&!CART[k]?5:1);
   if(src&&!RM){const r=src.getBoundingClientRect(),t=$('#cartbtn').getBoundingClientRect();const f=document.createElement('div');f.className='fly';f.innerHTML=`<svg viewBox="0 0 300 190">${rings(5,158,95,128,78,1.3,'var(--rasp)','var(--cream)')}</svg>`;f.style.left=r.left+r.width/2-17+'px';f.style.top=r.top+'px';document.body.appendChild(f);requestAnimationFrame(()=>{f.style.transform=`translate(${t.left+t.width/2-r.left-r.width/2}px,${t.top-r.top}px) scale(.6) rotate(-30deg)`;f.style.opacity='.4';});setTimeout(()=>{f.remove();const c=$('#cartbtn');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');},800);}
   const p=PRODS.find(x=>x.k===k.split('|')[0]);if(p)toast(p.it[li()]+' '+tr('added'));
   renderShop();if(current==='accueil')renderPlateaux();
@@ -1610,6 +1617,7 @@ function addItem(k,src){
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){addItem(a.dataset.add,a);}});
 $('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const k=b.dataset.k;CART[k]=Math.max(0,(CART[k]||0)+ +b.dataset.q);renderShop();});
 $('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-ov]');if(!b)return;OPEN[b.dataset.k]=b.dataset.ov;renderShop();});
+$('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-wm]');if(!b)return;WM[b.dataset.k]=b.dataset.wm;renderShop();});
 $('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-sz]');if(!b)return;SZ[b.dataset.k]=+b.dataset.sz;renderShop();});
 $('#tcats').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;TCAT=b.dataset.c;renderShop();});
 function tDays(){if(window.GGP&&GGP.on())return GGP.days();const out=[];const d=new Date();for(let i=0;out.length<4&&i<8;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(!SHUT(x))out.push(x);}return out;}
@@ -1640,7 +1648,7 @@ $('#takeform').addEventListener('submit',e=>{
 });
 function tTicket(no,tot,G){
   step('#tstepper',3);const d=tDays()[T.day];
-  const lines=cartLines().concat(trays()).map(c=>`<div class="tl"><span>${c.q} × ${c.label}</span><span>${eur(c.q*c.u)}</span></div>`).join('');
+  const lines=cartLines().concat(trays()).map(c=>`<div class="tl"><span>${c.wt?qtyTxt(c)+' ·':c.q+' ×'} ${c.label}</span><span>${eur(c.q*c.u)}</span></div>`).join('');
   $('#takebody').hidden=true;const ok=$('#takeok');ok.hidden=false;
   ok.innerHTML=`<h3 style="font-size:1.5rem;margin-bottom:14px">${tr('t_ok')}</h3><div class="ticket"><div style="display:flex;justify-content:center;margin-bottom:8px"><svg viewBox="0 0 300 190" width="70">${rings(5,158,95,128,78,1.3,'var(--navy)','var(--white)')}</svg></div><div style="text-align:center;font-family:var(--fd);letter-spacing:.14em">LE PARC À HUÎTRES</div><div style="text-align:center;font-size:.8rem;color:var(--ink-soft)">5 rue des Orangers · 64700 Hendaye</div><hr><div class="tnum">${no}</div><span class="stamp">${G&&G.pending?tr('stamp_wait'):tr('stamp')}</span><hr>${lines}<hr><div class="tl" style="font-weight:700;font-size:1.05rem"><span>${tr('t_pay')}</span><span>${eur(tot)}</span></div><div class="tl"><span>${tr('t_paym')}</span><span></span></div><hr><div class="tl"><span>${tr('t_pick')}</span><span>${d.toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'})} · ${T.slot}</span></div><div class="tl"><span>${tr('f_name')}</span><span>${$('#tname').value}</span></div></div>${G?(G.track?`<p style="margin-top:16px;text-align:center"><a class="btn ghost sm" href="${G.track}" target="_blank" rel="noopener">${tr('t_track')}</a></p>`:''):`<p style="margin-top:16px;text-align:center"><span class="demo">${tr('demo_gg')}</span></p>`}${G&&G.pending?`<p style="margin-top:12px;text-align:center;color:var(--ink-soft)">${tr('t_wait')}</p>`:''}<button type="button" class="btn ghost sm" id="tagain" style="margin:14px auto 0;display:flex">${tr('t_again')}</button>`;
   try{if(G&&window.GGSigne){const tk=ok.querySelector('.ticket');if(tk)tk.insertAdjacentHTML('afterend',GGSigne.stamp(no));}}catch(_){}
