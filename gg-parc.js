@@ -18,7 +18,7 @@
   /* les visuels du dossier « PAH » (Drive) pour ce que la page ne dessine pas elle-même : [ début du nom, fichier, fond ] */
   var IMG = [["champagne", "champagne.png", "#E4EBF5"], ["tinto de verano", "tinto-de-verano.png", "#E4EBF5"], ["blanc cassis", "blanc-cassis.png", "#E4EBF5"], ["douceur du moment", "douceur-du-moment.png", "#E4EBF5"],
     ["mayonnaise", "sauces.png", "#E4EBF5"], ["aioli", "sauces.png", "#E4EBF5"], ["speciales gillardeau", "gillardeau.png", "#F6F7EE"], ["plateau le parc", "plateau-du-parc.png", "#F6F7EE"], ["le parc", "plateau-du-parc.png", "#F6F7EE"],
-    ["crevettes grises", "crevettes-grises.png", "#F6F7EE"], ["crevettes roses", "crevettes-roses.png", "#F6F7EE"], ["saucisson", "saucisson.png", "#F6F7EE"]];
+    ["crevettes grises", "crevettes-grises.png", "#F6F7EE"], ["crevettes roses", "crevettes-roses.png", "#F6F7EE"], ["saucisson", "saucisson.png", "#F6F7EE"], ["homard", "homard-bleu.png", "#F6F7EE"]];
   var imgOf = function (t) { var n = norm(base(t)); for (var i = 0; i < IMG.length; i++) if (n.indexOf(IMG[i][0]) === 0) return IMG[i]; return null; };
   var ICON = {}, SUB = {}; MENU.forEach(function (c) { ICON[c.id] = c.icon; SUB[c.id] = c.n; });
   function origOf(cat, t) { return ORIG[norm(cat + "|" + base(t))] || ORIG[norm(cat + "|" + t)] || ""; }
@@ -57,7 +57,7 @@
         /* une seule case par huître : « … · les 6 » rejoint la douzaine, le client choisit 6 ou 12, puis fermées ou ouvertes */
         var six = {}; if (c.id === "huitres") T.forEach(function (x) { if (x.c === "huitres" && /\s·\s*les 6$/i.test(x.t)) six[norm(x.t.replace(/\s*·\s*les 6$/i, ""))] = x; });
         var isSix = function (x) { return c.id === "huitres" && /\s·\s*les 6$/i.test(x.t) && !!findDoz(T, x); };
-        T.filter(function (i) { return i.c === c.id && i !== SPEC.open && i !== SPEC.open6 && i !== SPEC.small && i !== SPEC.large && !isSix(i); }).forEach(function (i) {
+        T.filter(function (i) { return i.c === c.id && i !== SPEC.open && i !== SPEC.open6 && i !== SPEC.small && i !== SPEC.large && !isSix(i) && !(i.kg && i.kg.step > 0); }).forEach(function (i) {
           var k = "t:" + i.id, t = tri(i, "t").map(function (x, j) { return j === 0 ? x : x; }), d = tri(i, "d");
           var o = origOf(c.id, i.t) || (c.id === "plateaux" && i.ot ? "plateaux:0" : ""); KEYS[k] = { o: o, ph: i.ph, im: imgOf(i.t) };
           var s6 = c.id === "huitres" && SPEC.open ? six[norm(i.t)] : null;
@@ -67,6 +67,12 @@
         });
       });
     }
+    /* « au poids » : la fiche vendue au kilo (54,80 €/kg, par tranches) rejoint la case du même plat (portion) : un seul choix, portion ou poids */
+    if (TAKE) T.forEach(function (w) {
+      if (!(w.kg && w.kg.step > 0)) return; var n = norm(base(w.t).replace(/\s*·\s*au poids$/i, ""));
+      var p = PRODS.find(function (x) { return x.cat.id === w.c && norm(x.it[0]) === n; });
+      if (p) p.wt = { gid: w.id, step: w.kg.step, pkg: w.kg.pkg, p: Math.round(w.kg.pkg * w.kg.step / 10) / 100 };
+    });
     ON = true;
   }
   var findDoz = function (T, x) { var b = norm(x.t.replace(/\s*·\s*les 6$/i, "")); return T.some(function (y) { return y !== x && y.c === x.c && norm(y.t) === b; }); };
@@ -118,13 +124,19 @@
     ill: function (k) { var x = KEYS[k]; if (!ON || !x) return null; if (x.ph) return '<img src="' + esc(x.ph) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">'; if (x.im && !(x.o && ILL[x.o] && !/gillardeau/.test(x.im[0]))) return '<img src="img/' + x.im[1] + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;background:' + x.im[2] + ';border-radius:inherit;display:block">'; return x.o && ILL[x.o] ? ILL[x.o]() : ""; },
     shut: function (k) { return !!(D && (D.closures || []).some(function (c) { return c.from <= k && k <= (c.to || c.from); })); },
     days: function () { return D ? GGSite.days(D).map(function (k) { return new Date(k + "T12:00:00"); }) : []; },
-    slots: function (dt) { return D && dt ? GGSite.slots(D, ymd(dt)) : []; },
+    /* jours particuliers : un créneau qui a atteint sa limite de plateaux disparaît (la liste vient du serveur, redemandée toutes les minutes) */
+    slots: function (dt) {
+      if (!D || !dt) return []; var k = ymd(dt);
+      try { GGSite.fill(RID, k, D).then(function (ch) { if (ch && typeof renderPickup === "function") renderPickup(); }); } catch (e) {}
+      return GGSite.slots(D, k);
+    },
     say: function (e) { return GGSite.say(e, LANG); },
     /* « Les arrivages » : l'inscription entre dans le fichier clients de Growth Gusto, avec l'accord e-mail (bxcPub news) */
     news: function (m) { return RID && window.GGSite && GGSite.news ? GGSite.news(RID, { email: m, src: "arrivages" }) : Promise.reject(new Error("x")); },
     send: function () {
       var items = [];
       cartLines().forEach(function (c) {
+        if (c.wt) { items.push({ id: c.p.wt.gid, q: c.q, note: "Au poids : " + c.q * c.p.wt.step + " g" }); return; }
         var six = c.sz === 6 && c.p.gid6;
         items.push({ id: six ? c.p.gid6 : c.p.gid, q: c.q, note: c.v === "o" ? "Ouvertes" : c.v === "c" ? "Fermées, en bourriche" : "" });
         var fee = six && SPEC.open6 ? SPEC.open6 : SPEC.open;
