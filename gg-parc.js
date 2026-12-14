@@ -134,6 +134,8 @@
     /* « Les arrivages » : l'inscription entre dans le fichier clients de Growth Gusto, avec l'accord e-mail (bxcPub news) */
     news: function (m) { return RID && window.GGSite && GGSite.news ? GGSite.news(RID, { email: m, src: "arrivages" }) : Promise.reject(new Error("x")); },
     send: function () {
+      /* l'indicatif choisi (+34 pour un client espagnol) : « +34 612 345 678 », le 0 de tête retiré ; un numéro déjà en +.. reste tel quel */
+      function tel() { var v = String($("#tphone").value || "").trim(), cc = ($("#tcc") && $("#tcc").value) || "+33"; if (/^(\+|00)/.test(v)) return v.replace(/^00/, "+"); v = v.replace(/^0+/, ""); return cc + " " + v; }
       var items = [];
       cartLines().forEach(function (c) {
         if (c.wt) { items.push({ id: c.p.wt.gid, q: c.q, note: "Au poids : " + c.q * c.p.wt.step + " g" }); return; }
@@ -144,7 +146,7 @@
       });
       trays().forEach(function (t) { var s = t.u === CONSIGNE.large && SPEC.large ? SPEC.large : SPEC.small; if (s) items.push({ id: s.id, q: t.q }); });
       var dt = tDays()[T.day];
-      return GGSite.order(RID, { items: items, name: $("#tname").value, phone: $("#tphone").value, slot: T.slot, day: dt ? ymd(dt) : "" })
+      return GGSite.order(RID, { items: items, name: $("#tname").value, phone: tel(), email: ($("#temail") && $("#temail").value.trim()) || "", slot: T.slot, day: dt ? ymd(dt) : "" })
         .then(function (r) { var o = r.order || {}; return { no: o.n ? "N° " + o.n : "PAH", track: r.track, pending: o.status === "demande" || !!(D.take && D.take.confirm) }; });
     },
   };

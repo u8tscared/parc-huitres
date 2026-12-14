@@ -479,6 +479,12 @@ section{position:relative}
 @keyframes slidein{from{transform:translateX(20px);opacity:0}}
 .bl .q{color:var(--ink-soft);font-size:.82rem}
 .bl b{font-variant-numeric:tabular-nums}
+.bl .bq{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px}
+.bl .bq button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--navy);background:var(--white);color:var(--navy);cursor:pointer;font-size:1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.bl .bq output{font-weight:700;min-width:1.6ch;text-align:center;font-variant-numeric:tabular-nums}
+.bl .bq .bx{margin-left:auto;border:0;background:none;width:auto;height:auto;border-radius:8px;padding:4px 6px;font-size:.8rem;font-weight:600;color:var(--rasp);text-decoration:underline;text-underline-offset:3px}
+.tel{display:grid;grid-template-columns:auto 1fr;gap:6px}
+.tel select{width:auto;padding-right:.5em}
 .bempty{display:grid;justify-items:center;gap:8px;text-align:center;color:var(--ink-soft);padding:18px 0;font-size:.92rem}
 .bempty svg{width:70px;opacity:.6}
 .btotal{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--navy);padding-top:14px;margin-top:6px}
@@ -997,7 +1003,8 @@ footer.site .fwave{position:absolute;left:0;right:0;top:-69px;height:70px;width:
               <fieldset class="fs" style="margin-bottom:16px"><legend style="font-size:1.05rem" data-i="b_you">Vos coordonnées</legend>
                 <div class="fields">
                   <label class="f"><span data-i="f_name">Nom</span><input id="tname" autocomplete="name" placeholder="Martin"></label>
-                  <label class="f"><span data-i="f_phone">Téléphone</span><input id="tphone" type="tel" autocomplete="tel" placeholder="06 12 34 56 78"></label>
+                  <label class="f"><span data-i="f_phone">Téléphone</span><span class="tel"><select id="tcc" aria-label="Indicatif"><option value="+33">🇫🇷 +33</option><option value="+34">🇪🇸 +34</option><option value="+44">🇬🇧 +44</option><option value="+32">🇧🇪 +32</option><option value="+41">🇨🇭 +41</option><option value="+49">🇩🇪 +49</option><option value="+39">🇮🇹 +39</option><option value="+351">🇵🇹 +351</option><option value="+31">🇳🇱 +31</option><option value="+1">🇺🇸 +1</option></select><input id="tphone" type="tel" autocomplete="tel-national" placeholder="06 12 34 56 78"></span></label>
+                  <label class="f full"><span data-i="f_email_c">E-mail (pour recevoir la confirmation)</span><input id="temail" type="email" autocomplete="email"></label>
                 </div>
               </fieldset>
               <button class="btn" type="submit" style="width:100%;justify-content:center" data-i="t_confirm" data-gg-sign="commande">Valider ma commande</button>
@@ -1183,7 +1190,7 @@ book_lead:["Trois étapes, trente secondes. Votre table est confirmée tout de s
 bs1:["Date","Fecha","Date"],bs2:["Heure & couverts","Hora y comensales","Time & guests"],bs3:["Coordonnées","Datos","Details"],
 b_date:["Choisissez un jour","Elija un día","Pick a day"],b_time:["Heure et couverts","Hora y comensales","Time and guests"],b_you:["Vos coordonnées","Sus datos","Your details"],
 covers:["Couverts","Comensales","Guests"],lunch:["Midi","Mediodía","Lunch"],dinner:["Soir","Noche","Dinner"],
-f_name:["Nom","Nombre","Name"],f_phone:["Téléphone","Teléfono","Phone"],f_email:["E-mail (facultatif)","E-mail (opcional)","Email (optional)"],f_email2:["E-mail","E-mail","Email"],f_note:["Une occasion, une allergie ?","¿Una ocasión, una alergia?","An occasion, an allergy?"],f_msg:["Message","Mensaje","Message"],
+f_name:["Nom","Nombre","Name"],f_phone:["Téléphone","Teléfono","Phone"],f_email:["E-mail (facultatif)","E-mail (opcional)","Email (optional)"],f_email2:["E-mail","E-mail","Email"],f_email_c:["E-mail (pour recevoir la confirmation)","E-mail (para recibir la confirmación)","Email (to get the confirmation)"],b_rm:["Retirer","Quitar","Remove"],f_note:["Une occasion, une allergie ?","¿Una ocasión, una alergia?","An occasion, an allergy?"],f_msg:["Message","Mensaje","Message"],
 stamp_wait:["En attente de confirmation","Pendiente de confirmación","Awaiting confirmation"],t_track:["Suivre ma commande","Seguir mi pedido","Track my order"],t_wait:["Le Parc confirme votre commande et l'heure de retrait. Suivez-la en direct avec le lien ci-dessous.","El Parque confirma su pedido y la hora de recogida. Sígalo en directo con el enlace de abajo.","Le Parc confirms your order and pickup time. Follow it live with the link below."],demo_gg:["Démo · connexion Growth Gusto à venir","Demo · conexión Growth Gusto próximamente","Demo · Growth Gusto connection coming"],demo:["Démo","Demo","Demo"],
 b_confirm:["Confirmer la réservation","Confirmar reserva","Confirm booking"],recap:["Récapitulatif","Resumen","Summary"],
 good_k:["Bon à savoir","Conviene saber","Good to know"],g1:["Table gardée 15 minutes après l'heure réservée.","Mesa guardada 15 minutos después de la hora reservada.","Table held for 15 minutes after your time."],g2:["Plus de 8 personnes ou privatisation : écrivez-nous depuis la page Contact.","Más de 8 personas o privatización: escríbanos desde la página Contacto.","More than 8 guests or a private event: write to us from the Contact page."],g3:["CB et espèces acceptées, pas de chèques.","Tarjeta y efectivo, no se aceptan cheques.","Card and cash accepted, no cheques."],
@@ -1585,8 +1592,8 @@ const WM={};const wOn=p=>!!p.wt&&WM[p.k]==='w';
 const pk=p=>wOn(p)?p.k+'|w':p.mode==='choice'?p.k+'|'+(OPEN[p.k]||'c')+(p.sizes?szOf(p):''):p.k;
 const unit=(p,v,sz)=>(sz===6&&p.price6!=null?p.price6:p.price)+(v==='o'?(sz===6?OPEN6:OPEN_FEE):0);
 const WL={p:['Portion de 6','Porción de 6','Portion of 6'],w:['Au poids','Al peso','By weight']};
-function cartLines(){const out=[];PRODS.forEach(p=>{(p.mode==='choice'?(p.sizes?['c12','o12','c6','o6']:['c','o']):[null]).forEach(vv=>{const v=vv?vv[0]:null,sz=vv&&vv.length>1?+vv.slice(1):12;const key=vv?p.k+'|'+vv:p.k;const q=CART[key]||0;if(!q)return;const u=unit(p,v,sz);out.push({p,v,sz,q,u,label:p.it[li()]+(p.sizes?' · '+sz+' '+tr('oys_u'):'')+(v==='o'?' · '+tr('o_open'):v==='c'?' · '+tr('o_closed'):p.mode==='always'?' · '+tr('o_always'):'')});});
-  if(p.wt){const q=CART[p.k+'|w']||0;if(q)out.push({p,v:'w',sz:0,q,u:p.wt.p,wt:true,label:p.it[li()]+' · '+WL.w[li()]});}});return out;}
+function cartLines(){const out=[];PRODS.forEach(p=>{(p.mode==='choice'?(p.sizes?['c12','o12','c6','o6']:['c','o']):[null]).forEach(vv=>{const v=vv?vv[0]:null,sz=vv&&vv.length>1?+vv.slice(1):12;const key=vv?p.k+'|'+vv:p.k;const q=CART[key]||0;if(!q)return;const u=unit(p,v,sz);out.push({key,p,v,sz,q,u,label:p.it[li()]+(p.sizes?' · '+sz+' '+tr('oys_u'):'')+(v==='o'?' · '+tr('o_open'):v==='c'?' · '+tr('o_closed'):p.mode==='always'?' · '+tr('o_always'):'')});});
+  if(p.wt){const q=CART[p.k+'|w']||0;if(q)out.push({key:p.k+'|w',p,v:'w',sz:0,q,u:p.wt.p,wt:true,label:p.it[li()]+' · '+WL.w[li()]});}});return out;}
 const qtyTxt=c=>c.wt?(c.q*c.p.wt.step)+' g':String(c.q);
 function renderShop(){
   const l=li();const cats=MENU.filter(c=>PRODS.some(p=>p.cat.id===c.id));
@@ -1600,7 +1607,7 @@ function renderShop(){
 }
 function renderBasket(){
   const l=li();let tot=0,n=0;const lines=[];
-  cartLines().forEach(c=>{tot+=c.q*c.u;n+=c.wt?1:c.q;lines.push(`<div class="bl"><span>${c.label}<br><span class="q">${c.wt?qtyTxt(c)+' · '+c.p.wt.pkg.toFixed(2).replace('.',',')+' €/kg':c.q+' × '+eur(c.u)}</span></span><b>${eur(c.q*c.u)}</b></div>`);});
+  cartLines().forEach(c=>{tot+=c.q*c.u;n+=c.wt?1:c.q;lines.push(`<div class="bl"><span>${c.label}<br><span class="q">${c.wt?qtyTxt(c)+' · '+c.p.wt.pkg.toFixed(2).replace('.',',')+' €/kg':c.q+' × '+eur(c.u)}</span></span><b>${eur(c.q*c.u)}</b><span class="bq"><button type="button" data-bq="-1" data-k="${c.key}" aria-label="−">−</button><output>${c.wt?qtyTxt(c):c.q}</output><button type="button" data-bq="1" data-k="${c.key}" aria-label="+">+</button><button type="button" class="bx" data-bq="x" data-k="${c.key}">${tr('b_rm')}</button></span></div>`);});
   trays().forEach(c=>{tot+=c.q*c.u;lines.push(`<div class="bl tray"><span>${c.label}<br><span class="q">${c.q} × ${eur(c.u)} · ${tr('tray_note')}</span></span><b>${eur(c.q*c.u)}</b></div>`);});
   $('#blines').innerHTML=lines.join('')||`<div class="bempty">${bourriche(false)}<span>${tr('empty')}</span></div>`;
   $('#btotal').textContent=eur(tot);$('#bcount').textContent=n;$('#cartcount').textContent=n;
@@ -1615,6 +1622,9 @@ function addItem(k,src){
   renderShop();if(current==='accueil')renderPlateaux();
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){addItem(a.dataset.add,a);}});
+document.getElementById('tcc').addEventListener('change',e=>{e.target.dataset.touched='1';});
+$('#blines').addEventListener('click',e=>{const b=e.target.closest('button[data-bq]');if(!b)return;e.preventDefault();const k=b.dataset.k,v=b.dataset.bq;CART[k]=v==='x'?0:Math.max(0,(CART[k]||0)+ +v);if(!CART[k])delete CART[k];renderShop();if(current==='accueil')renderPlateaux();});
+/* l'indicatif suit la langue du téléphone (es → +34), le client peut le changer */
 $('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const k=b.dataset.k;CART[k]=Math.max(0,(CART[k]||0)+ +b.dataset.q);renderShop();});
 $('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-ov]');if(!b)return;OPEN[b.dataset.k]=b.dataset.ov;renderShop();});
 $('#products').addEventListener('click',e=>{const b=e.target.closest('button[data-wm]');if(!b)return;WM[b.dataset.k]=b.dataset.wm;renderShop();});
@@ -1672,6 +1682,7 @@ $('#news').addEventListener('submit',e=>{e.preventDefault();const m=$('#newsmail
 /* le texte de la réservation suit le réglage Growth Gusto (Réservations › Les demandes en ligne) : confirmation tout de suite ou validation */
 document.addEventListener('gg:data',e=>{const r=(e.detail||{}).resa||{},el=document.querySelector('[data-i^="book_lead"]');if(!el)return;el.dataset.i=r.validate?'book_lead_v':r.mail===false?'book_lead_n':'book_lead';el.textContent=tr(el.dataset.i);});
 function applyLang(lang,auto){
+  try{const c=document.getElementById('tcc');if(c&&!c.dataset.touched)c.value=lang==='es'?'+34':lang==='en'?'+44':'+33';}catch(_){}
   LANG=lang;AUTO=auto;document.documentElement.lang=lang;
   $$('[data-i]').forEach(el=>{const k=el.dataset.i;if(I[k])el.textContent=I[k][li()];});
   $$('[data-ih]').forEach(el=>{const k=el.dataset.ih;if(I[k])el.innerHTML=I[k][li()];});
