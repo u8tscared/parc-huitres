@@ -1,7 +1,7 @@
 /* Le Parc à Huîtres × Growth Gusto. Le site garde son design ; tout ce qui change vient de l'app (app.growthgusto.fr) :
    horaires et fermetures, annonce du moment, la carte (plats, prix, descriptions, photos, allergènes, en français, espagnol, anglais),
-   la vente à emporter (prix à emporter, huîtres ouvertes, consignes, créneaux de retrait, commande reçue dans l'app) et la réservation
-   (le module de réservation Growth Gusto, posé dans la page). Identifiant : <meta name="gg-r"> (ou ?gg= pour essayer).
+   la vente à emporter (prix à emporter, huîtres ouvertes, consignes, créneaux de retrait, commande reçue dans l'app) les soirées à venir
+   (« Nos soirées » sur l'accueil) et la réservation (le module de réservation Growth Gusto, posé dans la page). Identifiant : <meta name="gg-r"> (ou ?gg= pour essayer).
    Sans identifiant, ou si Growth Gusto ne répond pas, la page garde ses données d'exemple. Lit w/gg-site.js (window.GGSite). */
 (function () {
   "use strict";
@@ -96,6 +96,38 @@
     try { var rc = document.getElementById("brecap"); if (rc && rc.closest(".card")) rc.closest(".card").style.display = "none"; } catch (e) {}
     var s = document.createElement("script"); s.src = "https://app.growthgusto.fr/w/gg.js"; s.async = true; s.setAttribute("data-r", RID); document.body.appendChild(s);
   }
+  /* « Nos soirées » : les soirées créées dans Growth Gusto (Réservations › Soirées), sur l'accueil, sous les trois façons de venir.
+     Rien à l'écran quand il n'y en a pas. Le nom et le programme restent tels que l'équipe les a écrits. */
+  function soirees(fr) {
+    var L = (fr.soirees || []).slice(0, 6), old = document.getElementById("soirees"); if (old) old.remove();
+    var ways = document.querySelector('.page[data-page="accueil"] .ways'), at = ways && ways.closest("section"); if (!L.length || !at) return;
+    I.ev_k = ["Au Parc, le soir", "En el Parc, por la noche", "Evenings at the Parc"]; I.ev_t = ["Nos soirées", "Nuestras veladas", "Our evenings"]; I.ev_go = ["Réserver ma place", "Reservar mi plaza", "Book my place"]; I.ev_full = ["Complet", "Completo", "Fully booked"]; I.ev_free = ["Gratuit", "Gratis", "Free"];
+    var LOC = ["fr-FR", "es-ES", "en-GB"], day = function (k, o) { var d = new Date(k + "T12:00:00"); return LOC.map(function (l) { return new Intl.DateTimeFormat(l, o).format(d); }); };
+    var cap = function (a) { return a.map(function (t) { return t.charAt(0).toUpperCase() + t.slice(1); }); };
+    var txt = function (k, v, tag, cls) { I[k] = v; return "<" + tag + (cls ? ' class="' + cls + '"' : "") + ' data-i="' + k + '">' + esc(v[0]) + "</" + tag + ">"; };
+    if (!document.getElementById("evCss")) { var st = document.createElement("style"); st.id = "evCss"; st.textContent =
+      "#soirees{background:var(--sky)}#soirees .evs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}" +
+      "#soirees .way{grid-template-rows:auto auto 1fr auto;grid-template-columns:minmax(0,1fr);max-width:560px}#soirees .way>*{min-width:0}#soirees .way h3{overflow-wrap:anywhere}#soirees .evd{display:flex;align-items:center;gap:16px;padding-bottom:16px;border-bottom:2px dashed color-mix(in srgb,var(--navy) 25%,transparent)}" +
+      "#soirees .evn{font-family:var(--fd);font-size:3.6rem;line-height:.9;color:var(--rasp)}#soirees .evm{display:grid;gap:2px;font-weight:600;line-height:1.2}#soirees .evm small{font-weight:500;font-size:.9rem;color:var(--ink-soft)}" +
+      "#soirees .way p{white-space:pre-line}#soirees .evf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}#soirees .evp{font-weight:600;padding:.35em .8em;border-radius:999px;background:var(--lemon);color:var(--navy);font-size:.92rem}" +
+      "#soirees .way.full{box-shadow:none;opacity:.75}"; document.head.appendChild(st); }
+    var s = document.createElement("section"); s.className = "sec"; s.id = "soirees";
+    s.innerHTML = '<div class="wrap"><div class="sec-head reveal"><span class="eyebrow" data-i="ev_k">' + I.ev_k[0] + '</span><h2 class="tilt" data-i="ev_t">' + I.ev_t[0] + '</h2></div><div class="evs">' + L.map(function (x, i) {
+      var open = x.dates.filter(function (d) { return d.left === null || d.left > 0; }), d = open[0] || x.dates[0], full = !open.length, more = x.dates.length - 1, few = !full && d.left !== null && d.left <= 10;
+      var mon = day(d.d, { month: "long" }), wd = cap(day(d.d, { weekday: "long" }));
+      var eur = String(x.price % 1 ? x.price.toFixed(2).replace(".", ",") : x.price) + " €";
+      return "<" + (full ? "div" : 'a href="#reserver" data-ev="' + esc(x.id) + '"') + ' class="way reveal' + (full ? " full" : "") + '"><div class="evd"><span class="evn">' + +d.d.slice(8) + '</span><span class="evm">' + txt("ev_d" + i, wd.map(function (w, j) { return w + " · " + mon[j]; }), "span") +
+        (more > 0 ? txt("ev_m" + i, ["et " + more + (more > 1 ? " autres dates" : " autre date"), "y " + more + (more > 1 ? " fechas más" : " fecha más"), "and " + more + " more date" + (more > 1 ? "s" : "")], "small") : few ? txt("ev_m" + i, ["Plus que " + d.left + (d.left > 1 ? " places" : " place"), d.left > 1 ? "Solo quedan " + d.left + " plazas" : "Solo queda 1 plaza", "Only " + d.left + (d.left > 1 ? " places" : " place") + " left"], "small") : "") + "</span></div>" +
+        "<h3>" + esc(x.name) + "</h3><p>" + esc(x.desc) + '</p><div class="evf">' + (x.price > 0 ? txt("ev_p" + i, [eur + " par personne", eur + " por persona", (x.price % 1 ? "€" + x.price.toFixed(2) : "€" + x.price) + " per person"], "span", "evp") : '<span class="evp" data-i="ev_free">' + I.ev_free[0] + "</span>") +
+        '<span class="go"><span data-i="' + (full ? "ev_full" : "ev_go") + '">' + (full ? I.ev_full[0] : I.ev_go[0]) + "</span>" + (full ? "" : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>') + "</span></div></" + (full ? "div" : "a") + ">"; }).join("") + "</div></div>";
+    /* the booking page opens on the evening tapped (?exp=…, reserver/rv-experiences.js) */
+    s.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("[data-ev]"); if (!a) return; var id = a.getAttribute("data-ev"), n = 0;
+      (function go() { var h = document.querySelector("[data-gg=resa]"), f = h && (h.shadowRoot || h).querySelector("iframe");
+        if (f && f.src) { f.src = f.src.replace(/([?&])exp=[^&#]*&?/, "$1").replace(/(#.*)?$/, function (m) { return "&exp=" + encodeURIComponent(id) + m; }); return; } if (n++ < 40) setTimeout(go, 150); })();
+    });
+    at.parentNode.insertBefore(s, at.nextSibling); if (typeof observeReveals === "function") observeReveals();
+  }
   function contact(fr) {
     var f = document.getElementById("cform"); if (!f || !fr.email || f.dataset.gg) return; f.dataset.gg = "1";
     f.addEventListener("submit", function (e) {
@@ -155,7 +187,7 @@
     if (!r[0]) return; D = r[0];
     try { build({ fr: r[0], es: r[1], en: r[2] }); } catch (e) { console.warn("gg-parc carte", e); }
     try { hours(D); } catch (e) {}
-    notice(D.notice); resa(D); contact(D); demoOff(); oneOrder();
+    notice(D.notice); resa(D); try { soirees(D); } catch (e) { console.warn("gg-parc soirées", e); } contact(D); demoOff(); oneOrder();
     applyLang(LANG, AUTO);
   });
 })();
